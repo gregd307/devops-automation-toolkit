@@ -1,0 +1,12 @@
+[Unit]
+Description=ForgeWatch Pushover failure notification for %i
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=opsuser
+Group=opsuser
+ExecStart=/usr/bin/python3 /home/opsuser/DarkFactory/ForgeWatch/bin/forgewatch.py notify --title "[FAILED] %i on %H" --message "Systemd service %i failed on %H." --priority 1 --journal-unit %i --env /home/opsuser/.config/forgewatch/pushover.env
+NoNewPrivileges=true
+PrivateTmp=true
+MemoryMax=64M

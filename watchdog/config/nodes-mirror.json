@@ -1,0 +1,14 @@
+{
+  "monitor_name": "node-worker-2",
+  "failure_threshold": 2,
+  "connect_timeout_seconds": 3,
+  "nodes": [
+    {
+      "name": "node-controller",
+      "role": "Factory Controller & Backup Server",
+      "hostname": "node-controller.local",
+      "ip": "192.0.2.10",
+      "port": 22
+    }
+  ]
+}

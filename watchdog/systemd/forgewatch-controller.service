@@ -1,0 +1,13 @@
+[Unit]
+Description=ForgeWatch Dark Factory Node Health Check
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=opsuser
+Group=opsuser
+ExecStart=/usr/bin/python3 /home/opsuser/DarkFactory/ForgeWatch/bin/forgewatch.py check --config /home/opsuser/DarkFactory/ForgeWatch/config/nodes-controller.json --state /home/opsuser/.local/state/forgewatch/state.json --env /home/opsuser/.config/forgewatch/pushover.env
+NoNewPrivileges=true
+PrivateTmp=true
+MemoryMax=64M

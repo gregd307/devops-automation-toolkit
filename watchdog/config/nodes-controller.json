@@ -1,0 +1,21 @@
+{
+  "monitor_name": "node-controller",
+  "failure_threshold": 2,
+  "connect_timeout_seconds": 3,
+  "nodes": [
+    {
+      "name": "node-worker-1",
+      "role": "Primary Worker & NAS",
+      "hostname": "node-worker-1.local",
+      "ip": "192.0.2.11",
+      "port": 22
+    },
+    {
+      "name": "node-worker-2",
+      "role": "Lightweight Worker",
+      "hostname": "node-worker-2.local",
+      "ip": "192.0.2.12",
+      "port": 22
+    }
+  ]
+}

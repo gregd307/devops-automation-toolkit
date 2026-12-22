@@ -1,0 +1,48 @@
+version: 1
+
+backup:
+  root: /srv/backups
+  filesystem_uuid: 383194db-620c-4396-a375-9ac6cc73700d
+  ssh_key: /home/opsuser/.ssh/id_ed25519_backup
+  retries: 3
+  retry_delay: 10
+  warning_percent: 80
+  critical_percent: 90
+
+sources:
+  nas:
+    name: node-worker-1
+    host: node-worker-1.local
+    user: opsuser
+    source: /srv/storage/
+    destination: node-worker-1
+    require_mount: /srv/storage
+    bandwidth_limit: 0
+    enabled: true
+    automatic: true
+    excludes:
+      - /lost+found/
+
+  cnc:
+    name: ISOLATED-HOST
+    host: isolated-host.local
+    user: opsuser
+    source: /home/opsuser/CNC/
+    destination: CNC
+    bandwidth_limit: 5000
+    enabled: true
+    automatic: false
+    excludes: []
+
+  worker2:
+    name: node-worker-2
+    host: node-worker-2.local
+    user: opsuser
+    destination: node-worker-2
+    enabled: false
+    automatic: false
+
+retention:
+  daily: 7
+  weekly: 4
+  monthly: 3

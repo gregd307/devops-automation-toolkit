@@ -1,0 +1,67 @@
+version: 1
+
+nodes:
+  node-controller:
+    hostname: node-controller.local
+    model: Raspberry Pi 5
+    cpu_cores: 4
+    ram_mb: 4096
+    role: controller
+    os: Debian 13
+    storage:
+      system: /dev/sda2
+      backups: /srv/backups
+    services:
+      - forgebackup
+    planned_services:
+      - ansible
+      - podman
+      - freshell
+      - factory-controller
+
+  node-worker-1:
+    hostname: node-worker-1.local
+    model: Raspberry Pi 4
+    cpu_cores: 4
+    ram_mb: 4096
+    role: primary-worker
+    os: Debian 13
+    storage:
+      system: /dev/sdb2
+      nas: /srv/storage
+    services:
+      - samba
+    planned_services:
+      - podman
+      - factory-worker
+
+  node-worker-2:
+    hostname: node-worker-2.local
+    model: Raspberry Pi 4
+    cpu_cores: 4
+    ram_mb: 1024
+    role: lightweight-worker
+    os: Debian 13
+    storage:
+      system: /dev/mmcblk0p2
+    planned_services:
+      - podman
+      - health-monitor
+      - factory-worker
+
+  cnc:
+    hostname: isolated-host.local
+    model: Raspberry Pi 4
+    cpu_cores: 4
+    ram_mb: 4096
+    role: manufacturing
+    os: Debian 13
+    factory_worker: false
+    automatic_backup: false
+    services:
+      - cncjs
+      - cnc-webcam
+      - samba
+    machines:
+      - MPCNC
+      - SPHINX

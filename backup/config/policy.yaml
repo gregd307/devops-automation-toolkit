@@ -1,0 +1,46 @@
+version: 1
+
+timezone: America/New_York
+
+schedule:
+  nas:
+    enabled: true
+    time: "02:00"
+    persistent: true
+
+  configuration:
+    enabled: true
+    time: "03:00"
+    persistent: true
+    sources:
+      - controller
+      - nas
+      - worker2
+
+  replication:
+    enabled: true
+    time: "04:00"
+    persistent: true
+    host: node-worker-1.local
+    destination: /home/opsuser/ForgeRecovery/node-controller/
+
+  cnc:
+    enabled: false
+    manual_only: true
+
+retention:
+  enabled: true
+  daily: 7
+  weekly: 4
+  monthly: 3
+  preserve_latest: true
+  dry_run: true
+
+storage:
+  warning_percent: 80
+  critical_percent: 90
+
+execution:
+  nice: 15
+  ionice_class: 3
+  concurrent_jobs: 1

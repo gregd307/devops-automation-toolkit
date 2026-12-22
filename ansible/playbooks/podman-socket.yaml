@@ -1,0 +1,64 @@
+---
+- name: Configure rootless Podman sockets
+  hosts: all
+  gather_facts: true
+  become: false
+
+  tasks:
+    - name: Determine current user ID
+      ansible.builtin.command:
+        cmd: id -u
+      register: current_uid
+      changed_when: false
+
+    - name: Set Podman runtime paths
+      ansible.builtin.set_fact:
+        podman_runtime_dir: "/run/user/{{ current_uid.stdout }}"
+        podman_socket_path: "/run/user/{{ current_uid.stdout }}/podman/podman.sock"
+
+    - name: Enable and start Podman socket
+      ansible.builtin.systemd_service:
+        name: podman.socket
+        scope: user
+        enabled: true
+        state: started
+      environment:
+        XDG_RUNTIME_DIR: "{{ podman_runtime_dir }}"
+        DBUS_SESSION_BUS_ADDRESS: "unix:path={{ podman_runtime_dir }}/bus"
+
+    - name: Check socket file
+      ansible.builtin.stat:
+        path: "{{ podman_socket_path }}"
+      register: podman_socket
+
+    - name: Verify socket exists
+      ansible.builtin.assert:
+        that:
+          - podman_socket.stat.exists
+          - podman_socket.stat.issock
+
+    - name: Test Podman API
+      ansible.builtin.command:
+        argv:
+          - curl
+          - --fail
+          - --silent
+          - --show-error
+          - --unix-socket
+          - "{{ podman_socket_path }}"
+          - http://localhost/_ping
+      register: api_ping
+      changed_when: false
+
+    - name: Verify API response
+      ansible.builtin.assert:
+        that:
+          - api_ping.stdout == "OK"
+
+    - name: Display socket information
+      ansible.builtin.debug:
+        msg:
+          - "Node: {{ inventory_hostname }}"
+          - "UID: {{ current_uid.stdout }}"
+          - "Socket: {{ podman_socket_path }}"
+          - "API response: {{ api_ping.stdout }}"

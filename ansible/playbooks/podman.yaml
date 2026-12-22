@@ -1,0 +1,56 @@
+---
+- name: Deploy rootless Podman
+  hosts: all
+  gather_facts: true
+  serial: 1
+
+  tasks:
+    - name: Install Podman packages
+      become: true
+      ansible.builtin.apt:
+        name:
+          - podman
+          - buildah
+          - skopeo
+          - uidmap
+          - slirp4netns
+          - fuse-overlayfs
+          - dbus-user-session
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Check subordinate user IDs
+      ansible.builtin.command:
+        cmd: grep "^opsuser:" /etc/subuid
+      register: subuid
+      changed_when: false
+
+    - name: Check subordinate group IDs
+      ansible.builtin.command:
+        cmd: grep "^opsuser:" /etc/subgid
+      register: subgid
+      changed_when: false
+
+    - name: Display subordinate ID allocations
+      ansible.builtin.debug:
+        msg:
+          - "{{ subuid.stdout }}"
+          - "{{ subgid.stdout }}"
+
+    - name: Enable persistent user services
+      become: true
+      ansible.builtin.command:
+        cmd: loginctl enable-linger opsuser
+      args:
+        creates: /var/lib/systemd/linger/opsuser
+
+    - name: Check Podman version
+      ansible.builtin.command:
+        cmd: podman --version
+      changed_when: false
+      register: podman_version
+
+    - name: Display installed Podman version
+      ansible.builtin.debug:
+        var: podman_version.stdout

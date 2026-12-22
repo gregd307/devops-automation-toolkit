@@ -1,0 +1,62 @@
+---
+- name: Enable Raspberry Pi memory cgroups
+  hosts: all
+  become: true
+  gather_facts: false
+  serial: 1
+
+  tasks:
+    - name: Verify boot partition is mounted
+      ansible.builtin.command:
+        cmd: mountpoint -q /boot/firmware
+      check_mode: false
+      changed_when: false
+
+    - name: Read existing boot parameters
+      ansible.builtin.slurp:
+        src: /boot/firmware/cmdline.txt
+      register: boot_config
+
+    - name: Decode boot parameters
+      ansible.builtin.set_fact:
+        boot_line: "{{ boot_config.content | b64decode | trim }}"
+
+    - name: Validate boot configuration
+      ansible.builtin.assert:
+        that:
+          - boot_line.splitlines() | length == 1
+          - "'root=PARTUUID=' in boot_line"
+          - "'rootwait' in boot_line"
+
+    - name: Build updated boot parameters
+      ansible.builtin.set_fact:
+        updated_boot_line: >-
+          {{
+            (
+              (
+                boot_line.split()
+                | reject('equalto', 'cgroup_disable=memory')
+                | reject('equalto', 'cgroup_enable=memory')
+                | reject('match', '^cgroup_memory=')
+                | list
+              )
+              + ['cgroup_enable=memory', 'cgroup_memory=1']
+            ) | join(' ')
+          }}
+
+    - name: Preserve original boot configuration
+      ansible.builtin.copy:
+        src: /boot/firmware/cmdline.txt
+        dest: /boot/firmware/cmdline.txt.pre-forge
+        remote_src: true
+        force: false
+
+    - name: Update boot configuration
+      ansible.builtin.copy:
+        content: "{{ updated_boot_line }}\n"
+        dest: /boot/firmware/cmdline.txt
+        backup: false
+
+    - name: Display updated boot configuration
+      ansible.builtin.debug:
+        var: updated_boot_line

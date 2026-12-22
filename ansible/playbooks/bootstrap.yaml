@@ -1,0 +1,41 @@
+---
+- name: Bootstrap Dark Factory infrastructure
+  hosts: all
+  become: true
+  gather_facts: true
+  serial: 1
+
+  tasks:
+    - name: Verify supported operating system
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['distribution'] == "Debian"
+          - ansible_facts['distribution_major_version'] == "13"
+        fail_msg: "Unsupported operating system"
+
+    - name: Install foundational packages
+      ansible.builtin.apt:
+        name:
+          - git
+          - curl
+          - ca-certificates
+          - rsync
+          - python3
+          - python3-venv
+          - python3-yaml
+          - jq
+          - htop
+          - tmux
+          - unzip
+          - acl
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Create Dark Factory workspace
+      ansible.builtin.file:
+        path: /home/opsuser/DarkFactory
+        state: directory
+        owner: opsuser
+        group: opsuser
+        mode: "0750"

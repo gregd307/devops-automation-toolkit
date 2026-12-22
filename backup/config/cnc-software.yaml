@@ -1,0 +1,38 @@
+version: 1
+
+host: isolated-host.local
+operating_system: Debian 13
+architecture: arm64
+service_user: opsuser
+
+software:
+  nvm: "0.41.0"
+  node: "24.22.3"
+  npm: "11.19.1"
+  cncjs: "1.11.5"
+  corepack: "0.36.0"
+  ustreamer: "5.4"
+
+cncjs:
+  port: 8000
+  working_directory: /home/opsuser
+  executable: /home/opsuser/.nvm/versions/node/v24.22.3/bin/cncjs
+  service: cncjs.service
+  configuration: /home/opsuser/.cncrc
+
+webcam:
+  executable: /usr/bin/ustreamer
+  service: cnc-webcam.service
+  device: /dev/video0
+  format: MJPEG
+  resolution: 1280x720
+  fps: 15
+  port: 8080
+
+storage:
+  cnc_files: /home/opsuser/CNC
+  samba_share: CNC
+
+backup:
+  automatic: false
+  manual_only: true
